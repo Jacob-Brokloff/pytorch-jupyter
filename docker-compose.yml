@@ -1,0 +1,39 @@
+version: '3.8'
+services:
+  pytorch:
+    image: pytorch/pytorch:latest
+    container_name: pytorch-dev
+    volumes:
+      - ./workspace:/workspace
+      - ./models:/models
+    working_dir: /workspace
+    stdin_open: true
+    tty: true
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    command: /bin/bash
+
+  jupyter:
+    image: pytorch/pytorch:latest
+    container_name: pytorch-jupyter
+    ports:
+      - "8888:8888"
+    volumes:
+      - ./workspace:/workspace
+      - ./models:/models
+    working_dir: /workspace
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    command: >
+      bash -c "pip install jupyter pandas matplotlib scikit-learn seaborn tqdm ipywidgets openpyxl torchinfo torchmetrics &&
+               jupyter notebook --ip=0.0.0.0 --port=8888 --no-browser --allow-root --NotebookApp.token=''"
